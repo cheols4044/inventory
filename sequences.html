@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HYW Sequences — Customer Email Outreach</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg: #0d0f12; --bg2: #13161b; --bg3: #1a1e25; --bg4: #222730;
+  --border: #2a3040; --border2: #3a4558;
+  --text: #e8eaf0; --text2: #8892a4; --text3: #5a6478;
+  --accent: #3b82f6; --accent2: #1d4ed8;
+  --green: #22c55e; --green-bg: #052e16;
+  --yellow: #f59e0b; --yellow-bg: #1c1402;
+  --red: #ef4444; --red-bg: #1f0808;
+  --purple: #a78bfa; --purple-bg: #1a1030;
+  --teal: #2dd4bf; --teal-bg: #042f2a;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:var(--sans); font-size:14px; min-height:100vh; }
+
+.app { display:flex; flex-direction:column; height:100vh; }
+.topbar { display:flex; align-items:center; justify-content:space-between; padding:0 20px; height:52px; background:var(--bg2); border-bottom:1px solid var(--border); flex-shrink:0; }
+.topbar-left { display:flex; align-items:center; gap:12px; }
+.logo { font-family:var(--mono); font-weight:600; font-size:15px; color:var(--text); letter-spacing:0.05em; }
+.logo span { color:var(--accent); }
+.status-pill { display:flex; align-items:center; gap:6px; font-size:11px; padding:3px 10px; border-radius:20px; font-family:var(--mono); cursor:default; }
+.status-pill.connected { background:var(--green-bg); color:var(--green); border:1px solid #166534; }
+.status-pill.disconnected { background:var(--red-bg); color:var(--red); border:1px solid #7f1d1d; }
+.status-pill.pending { background:var(--yellow-bg); color:var(--yellow); border:1px solid #78350f; }
+.dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+.main { display:flex; flex:1; overflow:hidden; }
+.sidebar { width:210px; background:var(--bg2); border-right:1px solid var(--border); flex-shrink:0; padding:12px 0; display:flex; flex-direction:column; }
+.nav-item { display:flex; align-items:center; gap:10px; padding:9px 16px; cursor:pointer; color:var(--text2); font-size:13px; transition:all 0.15s; border-left:2px solid transparent; }
+.nav-item:hover { color:var(--text); background:var(--bg3); }
+.nav-item.active { color:var(--accent); background:rgba(59,130,246,0.08); border-left-color:var(--accent); }
+.nav-icon { font-size:15px; width:18px; text-align:center; }
+.nav-badge { margin-left:auto; background:var(--red); color:#fff; font-size:10px; padding:1px 6px; border-radius:10px; font-family:var(--mono); }
+.nav-badge.blue { background:var(--accent); }
+.sidebar-footer { margin-top:auto; padding:10px 16px; border-top:1px solid var(--border); }
+.sidebar-link { font-size:11px; color:var(--text3); text-decoration:none; display:flex; align-items:center; gap:6px; }
+.sidebar-link:hover { color:var(--accent); }
+
+.content { flex:1; overflow-y:auto; padding:24px; }
+
+.card { background:var(--bg2); border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:20px; }
+.card-header { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--border); }
+.card-title { font-weight:500; font-size:13px; color:var(--text); display:flex; align-items:center; gap:8px; }
+.card-body { padding:18px; }
+
+.btn { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:5px; border:none; cursor:pointer; font-size:12px; font-family:var(--sans); font-weight:500; transition:all 0.15s; }
+.btn-primary { background:var(--accent); color:#fff; }
+.btn-primary:hover { background:var(--accent2); }
+.btn-secondary { background:var(--bg3); color:var(--text2); border:1px solid var(--border2); }
+.btn-secondary:hover { color:var(--text); border-color:var(--text3); }
+.btn-success { background:#166534; color:var(--green); border:1px solid #166534; }
+.btn-success:hover { background:#14532d; }
+.btn-danger { background:#7f1d1d; color:var(--red); border:1px solid #7f1d1d; }
+.btn-danger:hover { background:#6b1616; }
+.btn-warning { background:#78350f; color:var(--yellow); border:1px solid #78350f; }
+.btn-warning:hover { background:#6d2e0b; }
+.btn-purple { background:var(--purple-bg); color:var(--purple); border:1px solid #4c1d95; }
+.btn-purple:hover { background:#2e1065; }
+.btn-sm { padding:4px 10px; font-size:11px; }
+.btn:disabled { opacity:0.4; cursor:not-allowed; }
+
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:12px; }
+th { text-align:left; padding:8px 12px; color:var(--text3); font-weight:500; font-family:var(--mono); font-size:11px; letter-spacing:0.05em; border-bottom:1px solid var(--border); white-space:nowrap; }
+td { padding:9px 12px; border-bottom:1px solid var(--border); color:var(--text2); vertical-align:middle; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:var(--bg3); }
+.mono { font-family:var(--mono); }
+
+.tag { display:inline-flex; align-items:center; padding:2px 8px; border-radius:4px; font-size:11px; font-family:var(--mono); font-weight:500; white-space:nowrap; margin:1px; }
+.tag-blue { background:#1e3a5f; color:#60a5fa; }
+.tag-green { background:#1a2e1a; color:#4ade80; }
+.tag-purple { background:#3b1f5e; color:#c084fc; }
+.tag-yellow { background:#3b2a0e; color:#fbbf24; }
+.tag-gray { background:#2a2a2a; color:#9ca3af; }
+
+.badge { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:500; white-space:nowrap; }
+.badge-green { background:var(--green-bg); color:var(--green); }
+.badge-yellow { background:var(--yellow-bg); color:var(--yellow); }
+.badge-red { background:var(--red-bg); color:var(--red); }
+.badge-blue { background:rgba(59,130,246,0.1); color:var(--accent); }
+.badge-purple { background:var(--purple-bg); color:var(--purple); }
+.badge-teal { background:var(--teal-bg); color:var(--teal); }
+.badge-gray { background:var(--bg4); color:var(--text3); }
+
+input, select, textarea { background:var(--bg3); border:1px solid var(--border2); border-radius:5px; color:var(--text); padding:7px 10px; font-family:var(--sans); font-size:13px; outline:none; width:100%; }
+input:focus, select:focus, textarea:focus { border-color:var(--accent); }
+textarea { font-family:var(--mono); font-size:12px; line-height:1.5; resize:vertical; }
+select option { background:var(--bg3); }
+label { font-size:12px; color:var(--text2); margin-bottom:4px; display:block; }
+.form-group { margin-bottom:14px; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.form-row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+
+.stats-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:20px; }
+.stat-card { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:16px 18px; }
+.stat-label { font-size:11px; color:var(--text3); font-family:var(--mono); letter-spacing:0.05em; margin-bottom:6px; }
+.stat-value { font-size:24px; font-weight:600; font-family:var(--mono); color:var(--text); }
+.stat-sub { font-size:11px; color:var(--text3); margin-top:4px; }
+.stat-card.alert { border-color:var(--red); }
+.stat-card.warn { border-color:var(--yellow); }
+.stat-card.good { border-color:#166534; }
+
+.settings-panel { position:fixed; right:-420px; top:0; width:420px; height:100vh; background:var(--bg2); border-left:1px solid var(--border); padding:24px; overflow-y:auto; transition:right 0.25s ease; z-index:100; }
+.settings-panel.open { right:0; }
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; }
+.overlay.show { display:block; }
+
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:200; align-items:center; justify-content:center; }
+.modal-overlay.show { display:flex; }
+.modal { background:var(--bg2); border:1px solid var(--border2); border-radius:10px; width:720px; max-width:94vw; max-height:88vh; overflow-y:auto; }
+.modal.wide { width:920px; }
+.modal-header { display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--bg2); z-index:2; }
+.modal-title { font-weight:600; font-size:15px; }
+.modal-body { padding:22px; }
+.modal-footer { display:flex; gap:10px; justify-content:flex-end; padding:16px 22px; border-top:1px solid var(--border); position:sticky; bottom:0; background:var(--bg2); }
+.close-btn { background:none; border:none; color:var(--text3); cursor:pointer; font-size:18px; padding:2px 6px; }
+.close-btn:hover { color:var(--text); }
+
+.tabs { display:flex; gap:2px; border-bottom:1px solid var(--border); margin-bottom:20px; }
+.tab { padding:8px 16px; cursor:pointer; color:var(--text3); font-size:13px; border-bottom:2px solid transparent; margin-bottom:-1px; transition:all 0.15s; }
+.tab:hover { color:var(--text2); }
+.tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+
+.search-bar { display:flex; gap:10px; margin-bottom:16px; }
+.search-input { position:relative; flex:1; }
+.search-input input { padding-left:32px; }
+.search-input::before { content:'⌕'; position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--text3); font-size:16px; }
+
+.alert-banner { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:6px; margin-bottom:16px; font-size:12px; }
+.alert-banner.warning { background:var(--yellow-bg); border:1px solid #78350f; color:var(--yellow); }
+.alert-banner.info { background:rgba(59,130,246,0.08); border:1px solid #1d4ed8; color:var(--accent); }
+.alert-banner.success { background:var(--green-bg); border:1px solid #166534; color:var(--green); }
+
+.section-title { font-size:11px; font-family:var(--mono); color:var(--text3); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:12px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+
+.empty-state { text-align:center; padding:48px; color:var(--text3); }
+.empty-state .icon { font-size:36px; margin-bottom:12px; }
+.empty-state .title { font-size:15px; color:var(--text2); margin-bottom:6px; }
+
+.toast-container { position:fixed; bottom:20px; right:20px; z-index:300; display:flex; flex-direction:column; gap:8px; }
+.toast { background:var(--bg3); border:1px solid var(--border2); border-radius:6px; padding:10px 16px; font-size:13px; display:flex; align-items:center; gap:10px; min-width:260px; animation:slideIn 0.2s ease; }
+.toast.success { border-color:#166534; }
+.toast.error { border-color:#7f1d1d; }
+.toast.info { border-color:#1d4ed8; }
+@keyframes slideIn { from { transform:translateX(20px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+
+/* Sequence step editor */
+.seq-step { background:var(--bg3); border:1px solid var(--border2); border-radius:8px; margin-bottom:12px; overflow:hidden; }
+.seq-step-head { display:flex; align-items:center; gap:10px; padding:10px 14px; background:var(--bg4); border-bottom:1px solid var(--border); }
+.seq-step-num { width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; font-family:var(--mono); flex-shrink:0; }
+.seq-step-body { padding:14px; }
+.wait-pill { display:inline-flex; align-items:center; gap:6px; font-size:11px; font-family:var(--mono); color:var(--text2); background:var(--bg4); border:1px solid var(--border); border-radius:20px; padding:3px 10px; }
+.timeline-connector { display:flex; align-items:center; justify-content:center; gap:8px; padding:6px 0; color:var(--text3); font-size:11px; font-family:var(--mono); }
+.timeline-connector::before, .timeline-connector::after { content:''; height:1px; width:40px; background:var(--border2); }
+
+/* Email preview */
+.email-preview { background:#fff; color:#1a1a1a; border-radius:8px; padding:0; overflow:hidden; font-family:-apple-system,Segoe UI,Roboto,sans-serif; }
+.email-preview-head { padding:14px 18px; border-bottom:1px solid #e5e5e5; font-size:12px; color:#555; }
+.email-preview-head .subj { font-size:15px; font-weight:600; color:#111; margin-top:4px; }
+.email-preview-body { padding:18px; font-size:14px; line-height:1.6; white-space:pre-wrap; min-height:120px; }
+
+.var-chip { display:inline-block; font-family:var(--mono); font-size:10px; background:var(--purple-bg); color:var(--purple); border:1px solid #4c1d95; border-radius:4px; padding:1px 6px; margin:2px; cursor:pointer; }
+.var-chip:hover { background:#2e1065; }
+
+.progress-bar { background:var(--bg4); border-radius:4px; height:6px; overflow:hidden; }
+.progress-fill { height:100%; border-radius:4px; transition:width 0.3s; }
+
+.mini-steps { display:flex; gap:3px; align-items:center; }
+.mini-step { width:18px; height:6px; border-radius:3px; background:var(--bg4); }
+.mini-step.done { background:var(--green); }
+.mini-step.current { background:var(--accent); }
+
+.avatar { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--purple)); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:#fff; flex-shrink:0; }
+
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:var(--bg2); }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:3px; }
+
+a { color:var(--accent); }
+.link { color:var(--accent); cursor:pointer; text-decoration:none; }
+.link:hover { text-decoration:underline; }
+.muted { color:var(--text3); }
+.hint { font-size:11px; color:var(--text3); margin-top:4px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- Top Bar -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">HY<span>-</span>WELD <span style="color:var(--text3);font-weight:300">|</span> <span style="font-size:12px;color:var(--text2)">Sequences</span></div>
+    <div class="status-pill" id="provider-status"><div class="dot"></div><span>Email</span></div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <button class="btn btn-success btn-sm" onclick="runDueSends()">▶ Send Due (<span id="due-count-btn">0</span>)</button>
+    <button class="btn btn-primary btn-sm" onclick="openSettings()">⚙ Settings</button>
+  </div>
+</div>
+
+<div class="main">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="nav-item active" onclick="showTab('dashboard')" id="nav-dashboard"><span class="nav-icon">▦</span> Dashboard</div>
+    <div class="nav-item" onclick="showTab('contacts')" id="nav-contacts"><span class="nav-icon">☺</span> Contacts <span class="nav-badge blue" id="contacts-badge">0</span></div>
+    <div class="nav-item" onclick="showTab('sequences')" id="nav-sequences"><span class="nav-icon">⇉</span> Sequences</div>
+    <div class="nav-item" onclick="showTab('tasks')" id="nav-tasks"><span class="nav-icon">⚡</span> Send Queue <span class="nav-badge" id="tasks-badge">0</span></div>
+    <div class="nav-item" onclick="showTab('templates')" id="nav-templates"><span class="nav-icon">✉</span> Templates</div>
+    <div class="sidebar-footer">
+      <a class="sidebar-link" href="index.html">← Inventory Manager</a>
+    </div>
+  </div>
+
+  <div class="content" id="content-area"></div>
+</div>
+</div>
+
+<!-- Settings Panel -->
+<div class="overlay" id="overlay" onclick="closeSettings()"></div>
+<div class="settings-panel" id="settings-panel">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+    <div style="font-weight:600;font-size:15px;">Settings</div>
+    <button class="close-btn" onclick="closeSettings()">✕</button>
+  </div>
+
+  <div class="section-title">Sender Identity</div>
+  <div class="form-group"><label>From Name</label><input id="cfg-sender-name" placeholder="e.g. Charles @ HYW Products"></div>
+  <div class="form-group"><label>From Email (Reply-To)</label><input id="cfg-sender-email" placeholder="sales@hywproducts.com"></div>
+  <div class="form-group"><label>Company</label><input id="cfg-company" placeholder="HYW Products (Hy-Weld Inc.)"></div>
+  <div class="form-group"><label>Email Signature</label><textarea id="cfg-signature" rows="3" placeholder="Best regards,&#10;Charles&#10;HYW Products"></textarea></div>
+
+  <div class="section-title" style="margin-top:8px;">Email Delivery Method</div>
+  <div class="form-group">
+    <label>Provider</label>
+    <select id="cfg-provider" onchange="onProviderChange()">
+      <option value="manual">Manual (open in mail app / copy)</option>
+      <option value="emailjs">EmailJS (client-side sending)</option>
+      <option value="api">Custom API / Webhook endpoint</option>
+    </select>
+    <div class="hint">Manual works with no setup — it opens each email in your mail client. EmailJS &amp; API send automatically.</div>
+  </div>
+
+  <div id="cfg-emailjs" style="display:none;">
+    <div class="form-group"><label>EmailJS Service ID</label><input id="cfg-ejs-service" placeholder="service_xxxxxx"></div>
+    <div class="form-group"><label>EmailJS Template ID</label><input id="cfg-ejs-template" placeholder="template_xxxxxx"></div>
+    <div class="form-group"><label>EmailJS Public Key</label><input id="cfg-ejs-key" placeholder="Public Key"></div>
+    <div class="hint">Your EmailJS template must accept params: <span class="mono">to_email, subject, message, from_name</span>.</div>
+  </div>
+
+  <div id="cfg-api" style="display:none;">
+    <div class="form-group"><label>POST Endpoint URL</label><input id="cfg-api-url" placeholder="https://your-server.com/send"></div>
+    <div class="form-group"><label>API Key (Bearer)</label><input id="cfg-api-key" type="password" placeholder="optional"></div>
+    <div class="hint">Sends JSON: <span class="mono">{ to, from, from_name, subject, html, text }</span> with <span class="mono">Authorization: Bearer &lt;key&gt;</span>.</div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px;">Sending Guardrails</div>
+  <div class="form-group"><label>Daily send limit</label><input type="number" id="cfg-daily-limit" value="200"></div>
+
+  <button class="btn btn-primary" style="width:100%;margin-top:8px;" onclick="saveSettings()">Save Settings</button>
+  <button class="btn btn-secondary" style="width:100%;margin-top:8px;" onclick="loadDemoData()">Load Sample Data</button>
+  <button class="btn btn-danger" style="width:100%;margin-top:8px;" onclick="resetAll()">Reset All Data</button>
+</div>
+
+<!-- Generic Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal" id="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Modal</div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ============================================================
+// STATE & PERSISTENCE
+// ============================================================
+const LS_KEY = 'hyw-seq-v1';
+const DAY = 86400000;
+
+const DEFAULT_STATE = {
+  cfg: {
+    senderName: '', senderEmail: '', company: 'HYW Products (Hy-Weld Inc.)',
+    signature: '', provider: 'manual',
+    ejsService: '', ejsTemplate: '', ejsKey: '',
+    apiUrl: '', apiKey: '', dailyLimit: 200,
+  },
+  contacts: [],
+  sequences: [],
+  templates: [],
+  enrollments: [],
+  sendLog: [], // {date:'YYYY-MM-DD', count}
+  seq: 1, // id counter
+};
+
+let STATE = load();
+
+function load() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(raw));
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+function save() { localStorage.setItem(LS_KEY, JSON.stringify(STATE)); }
+function nextId() { return STATE.seq++; }
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload = () => {
+  populateSettingsFields();
+  updateProviderStatus();
+  showTab('dashboard');
+  if (STATE.contacts.length === 0 && STATE.sequences.length === 0) {
+    // first run — offer sample data via banner (handled in dashboard render)
+  }
+};
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function openSettings(){ document.getElementById('settings-panel').classList.add('open'); document.getElementById('overlay').classList.add('show'); }
+function closeSettings(){ document.getElementById('settings-panel').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); }
+
+function populateSettingsFields(){
+  const c = STATE.cfg;
+  set('cfg-sender-name', c.senderName); set('cfg-sender-email', c.senderEmail);
+  set('cfg-company', c.company); set('cfg-signature', c.signature);
+  set('cfg-provider', c.provider);
+  set('cfg-ejs-service', c.ejsService); set('cfg-ejs-template', c.ejsTemplate); set('cfg-ejs-key', c.ejsKey);
+  set('cfg-api-url', c.apiUrl); set('cfg-api-key', c.apiKey);
+  set('cfg-daily-limit', c.dailyLimit);
+  onProviderChange();
+}
+function set(id,v){ const el=document.getElementById(id); if(el) el.value = v==null?'':v; }
+function val(id){ const el=document.getElementById(id); return el?el.value.trim():''; }
+
+function onProviderChange(){
+  const p = val('cfg-provider');
+  document.getElementById('cfg-emailjs').style.display = p==='emailjs'?'block':'none';
+  document.getElementById('cfg-api').style.display = p==='api'?'block':'none';
+}
+
+function saveSettings(){
+  const c = STATE.cfg;
+  c.senderName = val('cfg-sender-name'); c.senderEmail = val('cfg-sender-email');
+  c.company = val('cfg-company'); c.signature = document.getElementById('cfg-signature').value;
+  c.provider = val('cfg-provider');
+  c.ejsService = val('cfg-ejs-service'); c.ejsTemplate = val('cfg-ejs-template'); c.ejsKey = val('cfg-ejs-key');
+  c.apiUrl = val('cfg-api-url'); c.apiKey = val('cfg-api-key');
+  c.dailyLimit = +val('cfg-daily-limit') || 200;
+  save(); updateProviderStatus(); toast('Settings saved','success'); closeSettings();
+  showTab(CUR);
+}
+
+function updateProviderStatus(){
+  const el = document.getElementById('provider-status');
+  const p = STATE.cfg.provider;
+  let ok = p==='manual' || (p==='emailjs' && STATE.cfg.ejsService && STATE.cfg.ejsKey) || (p==='api' && STATE.cfg.apiUrl);
+  const label = p==='manual'?'Manual mail':(p==='emailjs'?'EmailJS':'Custom API');
+  el.className = 'status-pill ' + (ok?'connected':'pending');
+  el.innerHTML = `<div class="dot"></div><span>${label} ${ok?'✓':'—'}</span>`;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+let CUR = 'dashboard';
+function showTab(tab){
+  CUR = tab;
+  ['dashboard','contacts','sequences','tasks','templates'].forEach(t =>
+    document.getElementById('nav-'+t).classList.toggle('active', t===tab));
+  const c = document.getElementById('content-area');
+  const map = { dashboard:renderDashboard, contacts:renderContacts, sequences:renderSequences, tasks:renderTasks, templates:renderTemplates };
+  c.innerHTML = (map[tab]||renderDashboard)();
+  refreshBadges();
+}
+
+function refreshBadges(){
+  document.getElementById('contacts-badge').textContent = STATE.contacts.length;
+  const due = dueEnrollments().length;
+  document.getElementById('tasks-badge').textContent = due;
+  document.getElementById('due-count-btn').textContent = due;
+}
+
+// ============================================================
+// PERSONALIZATION
+// ============================================================
+function firstName(n){ return (n||'').trim().split(/\s+/)[0] || 'there'; }
+function personalize(text, contact){
+  if (!text) return '';
+  const c = STATE.cfg;
+  const map = {
+    first_name: firstName(contact.name),
+    name: contact.name || '',
+    company: contact.company || '',
+    title: contact.title || '',
+    email: contact.email || '',
+    phone: contact.phone || '',
+    sender_name: c.senderName || '',
+    sender_company: c.company || '',
+    signature: c.signature || '',
+  };
+  return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (m,k)=> map[k]!=null ? map[k] : m);
+}
+const VARS = ['first_name','name','company','title','email','phone','sender_name','sender_company','signature'];
+
+// ============================================================
+// SEQUENCE ENGINE
+// ============================================================
+function activeSeqs(){ return STATE.sequences.filter(s=>s.status==='active'); }
+function seqById(id){ return STATE.sequences.find(s=>s.id===id); }
+function contactById(id){ return STATE.contacts.find(c=>c.id===id); }
+
+function enrollContact(contactId, sequenceId){
+  const seq = seqById(sequenceId); const contact = contactById(contactId);
+  if (!seq || !contact) return false;
+  if (contact.status !== 'active') return false;
+  // no duplicate active enrollment in same sequence
+  if (STATE.enrollments.some(e=>e.contactId===contactId && e.sequenceId===sequenceId && (e.status==='active'||e.status==='paused'))) return false;
+  if (!seq.steps.length) return false;
+  const now = Date.now();
+  const e = {
+    id: nextId(), contactId, sequenceId, status:'active', currentStep:0,
+    enrolledAt: now, stepDueAt: now + (seq.steps[0].waitDays||0)*DAY,
+    history: [],
+  };
+  STATE.enrollments.push(e);
+  return true;
+}
+
+function dueEnrollments(){
+  const now = Date.now();
+  return STATE.enrollments.filter(e => e.status==='active' && e.stepDueAt <= now && seqById(e.sequenceId) && seqById(e.sequenceId).status==='active');
+}
+
+function todayKey(){ return new Date().toISOString().slice(0,10); }
+function sentToday(){ const r = STATE.sendLog.find(x=>x.date===todayKey()); return r?r.count:0; }
+function logSend(n){ const k=todayKey(); let r=STATE.sendLog.find(x=>x.date===k); if(!r){ r={date:k,count:0}; STATE.sendLog.push(r);} r.count+=n; }
+
+function buildEmail(enrollment){
+  const seq = seqById(enrollment.sequenceId);
+  const contact = contactById(enrollment.contactId);
+  const step = seq.steps[enrollment.currentStep];
+  return {
+    to: contact.email,
+    subject: personalize(step.subject, contact),
+    body: personalize(step.body, contact),
+    contact, seq, step,
+  };
+}
+
+async function sendOne(enrollment){
+  const mail = buildEmail(enrollment);
+  const p = STATE.cfg.provider;
+  const bodyWithSig = mail.body + (STATE.cfg.signature ? '\n\n'+STATE.cfg.signature : '');
+  try {
+    if (p==='emailjs'){
+      const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          service_id: STATE.cfg.ejsService, template_id: STATE.cfg.ejsTemplate,
+          user_id: STATE.cfg.ejsKey,
+          template_params: { to_email: mail.to, subject: mail.subject, message: bodyWithSig,
+            from_name: STATE.cfg.senderName, reply_to: STATE.cfg.senderEmail },
+        }),
+      });
+      if (!res.ok) throw new Error('EmailJS '+res.status+' '+await res.text());
+    } else if (p==='api'){
+      const res = await fetch(STATE.cfg.apiUrl, {
+        method:'POST',
+        headers:{'Content-Type':'application/json', ...(STATE.cfg.apiKey?{'Authorization':'Bearer '+STATE.cfg.apiKey}:{})},
+        body: JSON.stringify({ to: mail.to, from: STATE.cfg.senderEmail, from_name: STATE.cfg.senderName,
+          subject: mail.subject, html: bodyWithSig.replace(/\n/g,'<br>'), text: bodyWithSig }),
+      });
+      if (!res.ok) throw new Error('API '+res.status+' '+await res.text());
+    } else {
+      // manual: open mail client
+      const url = 'mailto:'+encodeURIComponent(mail.to)+'?subject='+encodeURIComponent(mail.subject)+'&body='+encodeURIComponent(bodyWithSig);
+      window.open(url, '_blank');
+    }
+    advanceEnrollment(enrollment, mail);
+    return { ok:true };
+  } catch(err){
+    return { ok:false, error: err.message };
+  }
+}
+
+function advanceEnrollment(enrollment, mail){
+  const seq = seqById(enrollment.sequenceId);
+  enrollment.history.push({ step: enrollment.currentStep+1, sentAt: Date.now(), subject: mail.subject });
+  logSend(1);
+  const nextStep = enrollment.currentStep + 1;
+  if (nextStep >= seq.steps.length){
+    enrollment.status = 'finished'; enrollment.currentStep = nextStep;
+  } else {
+    enrollment.currentStep = nextStep;
+    enrollment.stepDueAt = Date.now() + (seq.steps[nextStep].waitDays||0)*DAY;
+  }
+}
+
+async function runDueSends(){
+  const due = dueEnrollments();
+  if (!due.length){ toast('No emails are due right now','info'); return; }
+  const limit = STATE.cfg.dailyLimit;
+  const remaining = Math.max(0, limit - sentToday());
+  if (remaining <= 0){ toast('Daily send limit reached','error'); return; }
+  const batch = due.slice(0, remaining);
+  let ok=0, fail=0;
+  toast(`Sending ${batch.length} email(s)…`,'info');
+  for (const e of batch){
+    const r = await sendOne(e);
+    if (r.ok) ok++; else { fail++; console.warn('send failed', r.error); }
+  }
+  save();
+  toast(`Sent ${ok}${fail?`, ${fail} failed`:''}${due.length>batch.length?` (${due.length-batch.length} deferred by limit)`:''}`, fail?'error':'success');
+  showTab(CUR);
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard(){
+  const contacts = STATE.contacts;
+  const active = STATE.enrollments.filter(e=>e.status==='active').length;
+  const totalSent = STATE.enrollments.reduce((s,e)=>s+e.history.length,0);
+  const replied = STATE.enrollments.filter(e=>e.status==='replied').length;
+  const bounced = STATE.enrollments.filter(e=>e.status==='bounced' || (contactById(e.contactId)||{}).status==='bounced').length;
+  const due = dueEnrollments().length;
+  const enrolledCount = STATE.enrollments.filter(e=>e.status!=='removed').length;
+  const replyRate = totalSent? Math.round(replied/Math.max(1,enrolledCount)*100):0;
+
+  const firstRun = contacts.length===0 && STATE.sequences.length===0;
+
+  return `
+  ${firstRun ? `<div class="alert-banner info">👋 Welcome to HYW Sequences — an Apollo-style outreach tool for customer emails. <span class="link" onclick="loadDemoData()" style="margin-left:6px;">Load sample data</span> to explore, or start by <span class="link" onclick="showTab('contacts')">adding contacts</span>.</div>`:''}
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">CONTACTS</div><div class="stat-value">${contacts.length}</div><div class="stat-sub">${contacts.filter(c=>c.status==='active').length} active</div></div>
+    <div class="stat-card ${active>0?'good':''}"><div class="stat-label">ACTIVE ENROLLMENTS</div><div class="stat-value" style="color:${active>0?'var(--green)':'var(--text)'}">${active}</div><div class="stat-sub">in a running sequence</div></div>
+    <div class="stat-card ${due>0?'warn':''}"><div class="stat-label">DUE TODAY</div><div class="stat-value" style="color:${due>0?'var(--yellow)':'var(--text)'}">${due}</div><div class="stat-sub">emails ready to send</div></div>
+    <div class="stat-card"><div class="stat-label">EMAILS SENT</div><div class="stat-value">${totalSent}</div><div class="stat-sub">${sentToday()} today</div></div>
+    <div class="stat-card"><div class="stat-label">REPLY RATE</div><div class="stat-value" style="font-size:20px;">${replyRate}%</div><div class="stat-sub">${replied} replied · ${bounced} bounced</div></div>
+  </div>
+
+  ${due>0 ? `<div class="alert-banner warning">⚡ ${due} email(s) are due — <span class="link" style="color:var(--yellow)" onclick="showTab('tasks')">open Send Queue →</span> or <span class="link" style="color:var(--yellow)" onclick="runDueSends()">send all now</span></div>`:''}
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">⇉ Sequences</div><button class="btn btn-primary btn-sm" onclick="openSequenceEditor()">+ New Sequence</button></div>
+    <div class="table-wrap">
+      ${STATE.sequences.length===0 ? `<div class="empty-state"><div class="icon">⇉</div><div class="title">No sequences yet</div><div>Create a multi-step email cadence to nurture customers.</div></div>` : `
+      <table><thead><tr><th>NAME</th><th>STATUS</th><th>STEPS</th><th>ENROLLED</th><th>ACTIVE</th><th>SENT</th><th>REPLIED</th><th></th></tr></thead><tbody>
+        ${STATE.sequences.map(s=>{
+          const ens = STATE.enrollments.filter(e=>e.sequenceId===s.id);
+          const act = ens.filter(e=>e.status==='active').length;
+          const sent = ens.reduce((a,e)=>a+e.history.length,0);
+          const rep = ens.filter(e=>e.status==='replied').length;
+          return `<tr>
+            <td style="color:var(--text);font-weight:500;cursor:pointer" onclick="openSequenceEditor(${s.id})">${esc(s.name)}</td>
+            <td>${seqStatusBadge(s.status)}</td>
+            <td class="mono">${s.steps.length}</td>
+            <td class="mono">${ens.length}</td>
+            <td class="mono" style="color:var(--green)">${act}</td>
+            <td class="mono">${sent}</td>
+            <td class="mono" style="color:var(--teal)">${rep}</td>
+            <td><button class="btn btn-secondary btn-sm" onclick="openSequenceEditor(${s.id})">Edit</button></td>
+          </tr>`;
+        }).join('')}
+      </tbody></table>`}
+    </div>
+  </div>`;
+}
+
+function seqStatusBadge(s){
+  return {active:'<span class="badge badge-green"><span class="dot"></span>Active</span>',
+    draft:'<span class="badge badge-gray">Draft</span>',
+    paused:'<span class="badge badge-yellow">Paused</span>'}[s] || '';
+}
+
+// ============================================================
+// CONTACTS
+// ============================================================
+function renderContacts(){
+  const rows = STATE.contacts;
+  return `
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+    <div><div style="font-size:16px;font-weight:600;">Contacts</div><div class="hint">Your customer & prospect list</div></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-secondary" onclick="openImport()">⇪ Import CSV</button>
+      <button class="btn btn-primary" onclick="openContactEditor()">+ Add Contact</button>
+    </div>
+  </div>
+
+  <div class="search-bar">
+    <div class="search-input"><input type="text" id="c-search" placeholder="Search name, company, email, tag…" oninput="filterContacts()"></div>
+    <select id="c-status-filter" style="width:160px;" onchange="filterContacts()">
+      <option value="">All statuses</option><option value="active">Active</option>
+      <option value="unsubscribed">Unsubscribed</option><option value="bounced">Bounced</option>
+    </select>
+  </div>
+
+  <div class="card"><div class="table-wrap">
+    ${rows.length===0 ? `<div class="empty-state"><div class="icon">☺</div><div class="title">No contacts yet</div><div>Add a customer or import a CSV to get started.</div></div>` : `
+    <table id="contacts-table"><thead><tr>
+      <th></th><th>NAME</th><th>COMPANY</th><th>EMAIL</th><th>TAGS</th><th>STATUS</th><th>SEQUENCES</th><th>ACTIONS</th>
+    </tr></thead><tbody>
+      ${rows.map(c=>renderContactRow(c)).join('')}
+    </tbody></table>`}
+  </div></div>`;
+}
+
+function renderContactRow(c){
+  const ens = STATE.enrollments.filter(e=>e.contactId===c.id);
+  const activeEnr = ens.filter(e=>e.status==='active');
+  return `<tr data-search="${esc((c.name+' '+c.company+' '+c.email+' '+(c.tags||[]).join(' ')).toLowerCase())}" data-status="${c.status}">
+    <td><div class="avatar">${esc((firstName(c.name)[0]||'?').toUpperCase())}</div></td>
+    <td><div style="color:var(--text);font-weight:500;">${esc(c.name)}</div><div class="hint">${esc(c.title||'')}</div></td>
+    <td>${esc(c.company||'')}</td>
+    <td class="mono" style="font-size:11px;">${esc(c.email)}</td>
+    <td>${(c.tags||[]).map(t=>`<span class="tag tag-blue">${esc(t)}</span>`).join('')}</td>
+    <td>${contactStatusBadge(c.status)}</td>
+    <td>${activeEnr.length? `<span class="badge badge-green">${activeEnr.length} active</span>` : (ens.length?`<span class="badge badge-gray">${ens.length} done</span>`:'<span class="muted">—</span>')}</td>
+    <td><div style="display:flex;gap:4px;">
+      <button class="btn btn-purple btn-sm" onclick="openEnrollModal(${c.id})">Enroll</button>
+      <button class="btn btn-secondary btn-sm" onclick="openContactEditor(${c.id})">Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteContact(${c.id})">✕</button>
+    </div></td>
+  </tr>`;
+}
+
+function contactStatusBadge(s){
+  return {active:'<span class="badge badge-green">Active</span>',
+    unsubscribed:'<span class="badge badge-gray">Unsub</span>',
+    bounced:'<span class="badge badge-red">Bounced</span>'}[s]||'';
+}
+
+function filterContacts(){
+  const q = (document.getElementById('c-search').value||'').toLowerCase();
+  const st = document.getElementById('c-status-filter').value;
+  document.querySelectorAll('#contacts-table tbody tr').forEach(r=>{
+    const okQ = r.dataset.search.includes(q);
+    const okS = !st || r.dataset.status===st;
+    r.style.display = okQ&&okS?'':'none';
+  });
+}
+
+function openContactEditor(id){
+  const c = id!=null ? contactById(id) : null;
+  modalTitle(c?'Edit Contact':'Add Contact');
+  modalBody(`
+    <div class="form-row">
+      <div class="form-group"><label>Full Name *</label><input id="ct-name" value="${c?esc(c.name):''}" placeholder="Jane Smith"></div>
+      <div class="form-group"><label>Title</label><input id="ct-title" value="${c?esc(c.title||''):''}" placeholder="Purchasing Manager"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Company</label><input id="ct-company" value="${c?esc(c.company||''):''}" placeholder="Acme Welding"></div>
+      <div class="form-group"><label>Email *</label><input id="ct-email" value="${c?esc(c.email):''}" placeholder="jane@acme.com"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone</label><input id="ct-phone" value="${c?esc(c.phone||''):''}" placeholder="Optional"></div>
+      <div class="form-group"><label>Status</label><select id="ct-status">
+        ${['active','unsubscribed','bounced'].map(s=>`<option value="${s}" ${c&&c.status===s?'selected':''}>${s}</option>`).join('')}
+      </select></div>
+    </div>
+    <div class="form-group"><label>Tags (comma separated)</label><input id="ct-tags" value="${c?esc((c.tags||[]).join(', ')):''}" placeholder="welding, distributor, GA"></div>
+  `);
+  modalFooter(`<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveContact(${c?c.id:'null'})">Save</button>`);
+  openModal();
+}
+
+function saveContact(id){
+  const name = val('ct-name'), email = val('ct-email');
+  if (!name || !email){ toast('Name and email are required','error'); return; }
+  const data = { name, email, title:val('ct-title'), company:val('ct-company'),
+    phone:val('ct-phone'), status:val('ct-status'),
+    tags: val('ct-tags').split(',').map(t=>t.trim()).filter(Boolean) };
+  if (id!=null){ Object.assign(contactById(id), data); }
+  else { STATE.contacts.push(Object.assign({id:nextId()}, data)); }
+  save(); closeModal(); showTab('contacts'); toast('Contact saved','success');
+}
+
+function deleteContact(id){
+  if (!confirm('Delete this contact and its enrollments?')) return;
+  STATE.contacts = STATE.contacts.filter(c=>c.id!==id);
+  STATE.enrollments = STATE.enrollments.filter(e=>e.contactId!==id);
+  save(); showTab('contacts'); toast('Contact deleted','success');
+}
+
+// CSV import
+function openImport(){
+  modalTitle('Import Contacts from CSV');
+  modalBody(`
+    <div class="alert-banner info">Paste CSV with a header row. Recognized columns: <span class="mono">name, email, company, title, phone, tags</span>. Only <b>name</b> &amp; <b>email</b> are required.</div>
+    <div class="form-group"><label>CSV data</label>
+      <textarea id="csv-data" rows="10" placeholder="name,email,company,title,tags&#10;Jane Smith,jane@acme.com,Acme Welding,Buyer,welding;GA&#10;John Doe,john@build.co,BuildCo,Owner,distributor"></textarea>
+    </div>
+    <div class="hint">Tags can be separated by <span class="mono">;</span> within the field.</div>
+  `);
+  modalFooter(`<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="doImport()">Import</button>`);
+  openModal();
+}
+
+function parseCSVLine(line){
+  const out=[]; let cur=''; let q=false;
+  for (let i=0;i<line.length;i++){ const ch=line[i];
+    if (q){ if(ch==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; }
+    else { if(ch===','){out.push(cur);cur='';} else if(ch==='"'){q=true;} else cur+=ch; } }
+  out.push(cur); return out.map(s=>s.trim());
+}
+
+function doImport(){
+  const raw = document.getElementById('csv-data').value.trim();
+  if (!raw){ toast('Paste some CSV first','error'); return; }
+  const lines = raw.split(/\r?\n/).filter(l=>l.trim());
+  const header = parseCSVLine(lines[0]).map(h=>h.toLowerCase());
+  const idx = k => header.indexOf(k);
+  let added=0, skipped=0;
+  for (let i=1;i<lines.length;i++){
+    const f = parseCSVLine(lines[i]);
+    const name = idx('name')>=0?f[idx('name')]:'';
+    const email = idx('email')>=0?f[idx('email')]:'';
+    if (!name || !email){ skipped++; continue; }
+    if (STATE.contacts.some(c=>c.email.toLowerCase()===email.toLowerCase())){ skipped++; continue; }
+    STATE.contacts.push({ id:nextId(), name, email,
+      company: idx('company')>=0?f[idx('company')]:'',
+      title: idx('title')>=0?f[idx('title')]:'',
+      phone: idx('phone')>=0?f[idx('phone')]:'',
+      status:'active',
+      tags: idx('tags')>=0 && f[idx('tags')] ? f[idx('tags')].split(/[;|]/).map(t=>t.trim()).filter(Boolean):[] });
+    added++;
+  }
+  save(); closeModal(); showTab('contacts');
+  toast(`Imported ${added} contact(s)${skipped?`, ${skipped} skipped`:''}`, added?'success':'info');
+}
+
+// Enroll modal
+function openEnrollModal(contactId){
+  const seqs = activeSeqs();
+  if (!seqs.length){ toast('Create & activate a sequence first','error'); showTab('sequences'); return; }
+  const c = contactById(contactId);
+  modalTitle('Enroll: '+c.name);
+  modalBody(`
+    ${c.status!=='active'?`<div class="alert-banner warning">This contact is <b>${c.status}</b>. Set to Active before enrolling.</div>`:''}
+    <div class="form-group"><label>Choose an active sequence</label>
+      <select id="enr-seq">${seqs.map(s=>`<option value="${s.id}">${esc(s.name)} · ${s.steps.length} steps</option>`).join('')}</select>
+    </div>
+    <div class="hint">The first email sends on the next “Send Due” run (or immediately if step 1 has 0 wait days).</div>
+  `);
+  modalFooter(`<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="doEnroll(${contactId})" ${c.status!=='active'?'disabled':''}>Enroll</button>`);
+  openModal();
+}
+function doEnroll(contactId){
+  const sid = +document.getElementById('enr-seq').value;
+  if (enrollContact(contactId, sid)){ save(); closeModal(); showTab(CUR); toast('Contact enrolled','success'); }
+  else toast('Could not enroll (already active in this sequence?)','error');
+}
+
+// ============================================================
+// SEQUENCES
+// ============================================================
+function renderSequences(){
+  return `
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+    <div><div style="font-size:16px;font-weight:600;">Sequences</div><div class="hint">Multi-step automated email cadences</div></div>
+    <button class="btn btn-primary" onclick="openSequenceEditor()">+ New Sequence</button>
+  </div>
+  ${STATE.sequences.length===0 ? `<div class="empty-state"><div class="icon">⇉</div><div class="title">No sequences yet</div><div>Build a cadence like: Intro → wait 3 days → Follow-up → wait 4 days → Break-up.</div><br><button class="btn btn-primary" onclick="openSequenceEditor()">+ Create your first sequence</button></div>` :
+  STATE.sequences.map(s=>renderSequenceCard(s)).join('')}`;
+}
+
+function renderSequenceCard(s){
+  const ens = STATE.enrollments.filter(e=>e.sequenceId===s.id);
+  const act = ens.filter(e=>e.status==='active').length;
+  return `<div class="card">
+    <div class="card-header">
+      <div class="card-title">${seqStatusBadge(s.status)} <span style="color:var(--text);font-size:14px;">${esc(s.name)}</span></div>
+      <div style="display:flex;gap:6px;">
+        ${s.status!=='active'?`<button class="btn btn-success btn-sm" onclick="setSeqStatus(${s.id},'active')">Activate</button>`:`<button class="btn btn-warning btn-sm" onclick="setSeqStatus(${s.id},'paused')">Pause</button>`}
+        <button class="btn btn-secondary btn-sm" onclick="openSequenceEditor(${s.id})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteSequence(${s.id})">Delete</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:14px;">
+        <div><div class="hint">ENROLLED</div><div class="mono" style="font-size:18px;color:var(--text)">${ens.length}</div></div>
+        <div><div class="hint">ACTIVE</div><div class="mono" style="font-size:18px;color:var(--green)">${act}</div></div>
+        <div><div class="hint">SENT</div><div class="mono" style="font-size:18px;color:var(--text)">${ens.reduce((a,e)=>a+e.history.length,0)}</div></div>
+        <div><div class="hint">FINISHED</div><div class="mono" style="font-size:18px;color:var(--text2)">${ens.filter(e=>e.status==='finished').length}</div></div>
+      </div>
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
+        ${s.steps.map((st,i)=>`
+          ${i>0?`<span class="wait-pill">⏱ wait ${st.waitDays}d</span>`:''}
+          <span class="tag tag-purple" title="${esc(st.subject)}">✉ ${i+1}. ${esc(truncate(st.subject,28))}</span>
+        `).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function setSeqStatus(id,status){ seqById(id).status=status; save(); showTab(CUR); toast(`Sequence ${status}`,'success'); }
+function deleteSequence(id){
+  if (!confirm('Delete this sequence and all its enrollments?')) return;
+  STATE.sequences = STATE.sequences.filter(s=>s.id!==id);
+  STATE.enrollments = STATE.enrollments.filter(e=>e.sequenceId!==id);
+  save(); showTab(CUR); toast('Sequence deleted','success');
+}
+
+let _draftSeq = null;
+function openSequenceEditor(id){
+  const existing = id!=null ? seqById(id) : null;
+  _draftSeq = existing ? JSON.parse(JSON.stringify(existing)) : { id:null, name:'', status:'draft', steps:[ blankStep(0) ] };
+  document.getElementById('modal-box').classList.add('wide');
+  modalTitle(existing?'Edit Sequence':'New Sequence');
+  renderSeqEditorBody();
+  modalFooter(`<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveSequence()">Save Sequence</button>`);
+  openModal();
+}
+function blankStep(i){ return { subject:'', body:'', waitDays: i===0?0:3 }; }
+
+function renderSeqEditorBody(){
+  const d = _draftSeq;
+  const tmplOptions = STATE.templates.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  modalBody(`
+    <div class="form-group"><label>Sequence Name</label><input id="sq-name" value="${esc(d.name)}" placeholder="e.g. New Customer Welcome, Q3 Re-engagement"></div>
+    <div class="section-title">Steps &nbsp; <span class="hint" style="text-transform:none;letter-spacing:0;">— variables: ${VARS.map(v=>`<span class="var-chip" onclick="insertVarPrompt('${v}')">{{${v}}}</span>`).join('')}</span></div>
+    <div id="steps-wrap">${d.steps.map((s,i)=>renderStepEditor(s,i)).join('')}</div>
+    <button class="btn btn-secondary" style="width:100%;margin-top:6px;" onclick="addStep()">+ Add Step</button>
+  `);
+}
+
+function renderStepEditor(s,i){
+  const tmplOptions = STATE.templates.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  return `
+  ${i>0?`<div class="timeline-connector">wait <input type="number" min="0" value="${s.waitDays}" onchange="_draftSeq.steps[${i}].waitDays=+this.value" style="width:60px;display:inline-block;padding:3px 6px;margin:0 4px;text-align:center;"> days</div>`:''}
+  <div class="seq-step">
+    <div class="seq-step-head">
+      <div class="seq-step-num">${i+1}</div>
+      <div style="font-size:12px;color:var(--text2)">${i===0?'Sends immediately on enrollment':'Follow-up email'}</div>
+      <div style="margin-left:auto;display:flex;gap:6px;align-items:center;">
+        ${STATE.templates.length?`<select onchange="applyTemplateToStep(${i},this.value);this.value='';" style="width:auto;font-size:11px;padding:3px 8px;"><option value="">Load template…</option>${tmplOptions}</select>`:''}
+        ${_draftSeq.steps.length>1?`<button class="btn btn-danger btn-sm" onclick="removeStep(${i})">✕</button>`:''}
+      </div>
+    </div>
+    <div class="seq-step-body">
+      <div class="form-group"><label>Subject</label><input id="step-subj-${i}" value="${esc(s.subject)}" onchange="_draftSeq.steps[${i}].subject=this.value" placeholder="Quick question about {{company}}'s welding supply"></div>
+      <div class="form-group" style="margin-bottom:0;"><label>Body</label><textarea id="step-body-${i}" rows="6" onchange="_draftSeq.steps[${i}].body=this.value" placeholder="Hi {{first_name}},&#10;&#10;...">${esc(s.body)}</textarea></div>
+    </div>
+  </div>`;
+}
+
+function syncStepInputs(){
+  _draftSeq.steps.forEach((s,i)=>{
+    const subj=document.getElementById('step-subj-'+i); const body=document.getElementById('step-body-'+i);
+    if (subj) s.subject=subj.value; if (body) s.body=body.value;
+  });
+}
+function addStep(){ syncStepInputs(); _draftSeq.steps.push(blankStep(_draftSeq.steps.length)); renderSeqEditorBody(); }
+function removeStep(i){ syncStepInputs(); _draftSeq.steps.splice(i,1); renderSeqEditorBody(); }
+function applyTemplateToStep(i,tid){ if(!tid)return; syncStepInputs(); const t=STATE.templates.find(x=>x.id===+tid); if(t){ _draftSeq.steps[i].subject=t.subject; _draftSeq.steps[i].body=t.body; } renderSeqEditorBody(); }
+function insertVarPrompt(v){ navigator.clipboard && navigator.clipboard.writeText('{{'+v+'}}'); toast(`Copied {{${v}}} — paste into subject/body`,'info'); }
+
+function saveSequence(){
+  syncStepInputs();
+  const d=_draftSeq; d.name=val('sq-name');
+  if (!d.name){ toast('Give the sequence a name','error'); return; }
+  if (d.steps.some(s=>!s.subject || !s.body)){ toast('Every step needs a subject and body','error'); return; }
+  if (d.id!=null){ Object.assign(seqById(d.id), d); }
+  else { d.id=nextId(); STATE.sequences.push(d); }
+  save(); document.getElementById('modal-box').classList.remove('wide'); closeModal(); showTab('sequences'); toast('Sequence saved','success');
+}
+
+// ============================================================
+// SEND QUEUE / TASKS
+// ============================================================
+function renderTasks(){
+  const due = dueEnrollments();
+  const upcoming = STATE.enrollments.filter(e=>e.status==='active' && e.stepDueAt>Date.now() && seqById(e.sequenceId) && seqById(e.sequenceId).status==='active')
+    .sort((a,b)=>a.stepDueAt-b.stepDueAt);
+  return `
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+    <div><div style="font-size:16px;font-weight:600;">Send Queue</div><div class="hint">${due.length} due now · ${upcoming.length} upcoming · ${sentToday()}/${STATE.cfg.dailyLimit} sent today</div></div>
+    <button class="btn btn-success" onclick="runDueSends()" ${due.length?'':'disabled'}>▶ Send All Due (${due.length})</button>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">⚡ Due Now</div></div>
+    <div class="table-wrap">
+      ${due.length===0?`<div class="empty-state"><div class="icon">✓</div><div class="title">Inbox zero</div><div>No emails are due right now.</div></div>`:`
+      <table><thead><tr><th>CONTACT</th><th>SEQUENCE</th><th>STEP</th><th>SUBJECT (preview)</th><th>ACTIONS</th></tr></thead><tbody>
+        ${due.map(e=>{ const m=buildEmail(e); return `<tr>
+          <td><div style="color:var(--text);font-weight:500;">${esc(m.contact.name)}</div><div class="hint">${esc(m.contact.email)}</div></td>
+          <td>${esc(m.seq.name)}</td>
+          <td>${miniSteps(e)}</td>
+          <td style="max-width:280px;"><div style="color:var(--text)">${esc(truncate(m.subject,50))}</div></td>
+          <td><div style="display:flex;gap:4px;">
+            <button class="btn btn-secondary btn-sm" onclick="previewEmail(${e.id})">Preview</button>
+            <button class="btn btn-success btn-sm" onclick="sendOneClick(${e.id})">Send</button>
+            <button class="btn btn-secondary btn-sm" onclick="markReplied(${e.id})" title="Contact replied — stop sequence">↩ Replied</button>
+          </div></td>
+        </tr>`;}).join('')}
+      </tbody></table>`}
+    </div>
+  </div>
+
+  ${upcoming.length?`<div class="card">
+    <div class="card-header"><div class="card-title">◷ Upcoming</div></div>
+    <div class="table-wrap"><table><thead><tr><th>CONTACT</th><th>SEQUENCE</th><th>NEXT STEP</th><th>SCHEDULED</th><th></th></tr></thead><tbody>
+      ${upcoming.slice(0,50).map(e=>{ const c=contactById(e.contactId); const s=seqById(e.sequenceId); return `<tr>
+        <td><div style="color:var(--text)">${esc(c.name)}</div><div class="hint">${esc(c.company||'')}</div></td>
+        <td>${esc(s.name)}</td><td>${miniSteps(e)}</td>
+        <td class="mono" style="color:var(--text2)">${fmtDate(e.stepDueAt)} <span class="hint">(${relDays(e.stepDueAt)})</span></td>
+        <td><button class="btn btn-warning btn-sm" onclick="unenroll(${e.id})">Remove</button></td>
+      </tr>`;}).join('')}
+    </tbody></table></div>
+  </div>`:''}`;
+}
+
+function miniSteps(e){
+  const s=seqById(e.sequenceId); const total=s.steps.length;
+  let html='<div class="mini-steps">';
+  for (let i=0;i<total;i++){ const cls=i<e.currentStep?'done':i===e.currentStep?'current':''; html+=`<div class="mini-step ${cls}"></div>`; }
+  html+=`</div><div class="hint">step ${Math.min(e.currentStep+1,total)}/${total}</div>`;
+  return html;
+}
+
+async function sendOneClick(eid){
+  const e=STATE.enrollments.find(x=>x.id===eid);
+  if (sentToday()>=STATE.cfg.dailyLimit){ toast('Daily send limit reached','error'); return; }
+  const r=await sendOne(e); save();
+  if (r.ok) toast('Email sent','success'); else toast('Send failed: '+r.error,'error');
+  showTab('tasks');
+}
+function markReplied(eid){ const e=STATE.enrollments.find(x=>x.id===eid); e.status='replied'; save(); showTab(CUR); toast('Marked as replied — sequence stopped','success'); }
+function unenroll(eid){ const e=STATE.enrollments.find(x=>x.id===eid); e.status='removed'; save(); showTab(CUR); toast('Removed from sequence','info'); }
+
+function previewEmail(eid){
+  const e=STATE.enrollments.find(x=>x.id===eid); const m=buildEmail(e);
+  const bodyWithSig = m.body + (STATE.cfg.signature?'\n\n'+STATE.cfg.signature:'');
+  modalTitle('Email Preview');
+  modalBody(`
+    <div class="email-preview">
+      <div class="email-preview-head">
+        <div><b>From:</b> ${esc(STATE.cfg.senderName||'(set sender name)')} &lt;${esc(STATE.cfg.senderEmail||'no-reply')}&gt;</div>
+        <div><b>To:</b> ${esc(m.contact.name)} &lt;${esc(m.to)}&gt;</div>
+        <div class="subj">${esc(m.subject)}</div>
+      </div>
+      <div class="email-preview-body">${esc(bodyWithSig)}</div>
+    </div>`);
+  modalFooter(`<button class="btn btn-secondary" onclick="closeModal()">Close</button>
+    <button class="btn btn-success" onclick="closeModal();sendOneClick(${eid})">Send this</button>`);
+  openModal();
+}
+
+// ============================================================
+// TEMPLATES
+// ============================================================
+function renderTemplates(){
+  return `
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+    <div><div style="font-size:16px;font-weight:600;">Email Templates</div><div class="hint">Reusable emails with {{variables}}</div></div>
+    <button class="btn btn-primary" onclick="openTemplateEditor()">+ New Template</button>
+  </div>
+  ${STATE.templates.length===0?`<div class="empty-state"><div class="icon">✉</div><div class="title">No templates yet</div><div>Save common emails here to reuse them across sequences.</div></div>`:`
+  <div class="card"><div class="table-wrap"><table><thead><tr><th>NAME</th><th>SUBJECT</th><th>PREVIEW</th><th>ACTIONS</th></tr></thead><tbody>
+    ${STATE.templates.map(t=>`<tr>
+      <td style="color:var(--text);font-weight:500;">${esc(t.name)}</td>
+      <td>${esc(truncate(t.subject,44))}</td>
+      <td class="hint" style="max-width:320px;">${esc(truncate(t.body.replace(/\n/g,' '),70))}</td>
+      <td><div style="display:flex;gap:4px;">
+        <button class="btn btn-secondary btn-sm" onclick="openTemplateEditor(${t.id})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteTemplate(${t.id})">✕</button>
+      </div></td>
+    </tr>`).join('')}
+  </tbody></table></div></div>`}`;
+}
+
+function openTemplateEditor(id){
+  const t = id!=null?STATE.templates.find(x=>x.id===id):null;
+  modalTitle(t?'Edit Template':'New Template');
+  modalBody(`
+    <div class="form-group"><label>Template Name</label><input id="tp-name" value="${t?esc(t.name):''}" placeholder="Intro — Welding supplies"></div>
+    <div class="form-group"><label>Subject</label><input id="tp-subject" value="${t?esc(t.subject):''}" placeholder="Quick question about {{company}}"></div>
+    <div class="form-group" style="margin-bottom:6px;"><label>Body</label><textarea id="tp-body" rows="9" placeholder="Hi {{first_name}},&#10;&#10;...">${t?esc(t.body):''}</textarea></div>
+    <div class="hint">Variables: ${VARS.map(v=>`<span class="var-chip" onclick="insertVarPrompt('${v}')">{{${v}}}</span>`).join('')}</div>
+  `);
+  modalFooter(`<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveTemplate(${t?t.id:'null'})">Save</button>`);
+  openModal();
+}
+function saveTemplate(id){
+  const name=val('tp-name'), subject=val('tp-subject'), body=document.getElementById('tp-body').value;
+  if (!name||!subject||!body){ toast('Name, subject and body are required','error'); return; }
+  if (id!=null){ Object.assign(STATE.templates.find(x=>x.id===id),{name,subject,body}); }
+  else { STATE.templates.push({id:nextId(),name,subject,body}); }
+  save(); closeModal(); showTab('templates'); toast('Template saved','success');
+}
+function deleteTemplate(id){ if(!confirm('Delete this template?'))return; STATE.templates=STATE.templates.filter(t=>t.id!==id); save(); showTab('templates'); toast('Template deleted','success'); }
+
+// ============================================================
+// SAMPLE DATA
+// ============================================================
+function loadDemoData(){
+  if (STATE.contacts.length || STATE.sequences.length){
+    if (!confirm('This adds sample contacts, templates and a sequence. Continue?')) return;
+  }
+  STATE.cfg.senderName = STATE.cfg.senderName || 'Charles @ HYW Products';
+  STATE.cfg.senderEmail = STATE.cfg.senderEmail || 'sales@hywproducts.com';
+  STATE.cfg.signature = STATE.cfg.signature || 'Best regards,\nCharles\nHYW Products (Hy-Weld Inc.)\nhttps://hywproducts.com';
+
+  const demoContacts = [
+    ['Mike Reynolds','mike@apexfab.com','Apex Fabrication','Shop Manager','welding;GA'],
+    ['Sara Nguyen','sara@ironworks.co','Ironworks Co','Purchasing','distributor;TX'],
+    ['Tom Alvarez','tom@weldpro.net','WeldPro Services','Owner','welding;FL'],
+    ['Dana Kim','dana@steelbend.com','SteelBend Mfg','Ops Director','fabricator;CA'],
+    ['Luis Ortega','luis@rigsupply.com','Rig Supply','Buyer','rigging;GA'],
+  ];
+  demoContacts.forEach(c=> STATE.contacts.push({ id:nextId(), name:c[0], email:c[1], company:c[2], title:c[3], phone:'', status:'active', tags:c[4].split(';') }));
+
+  STATE.templates.push({ id:nextId(), name:'Intro — Welding supplies',
+    subject:'Cutting {{company}}\'s welding wire costs',
+    body:'Hi {{first_name}},\n\nI run outreach for HYW Products — we stock ER70S-6 MIG wire, stainless & aluminum electrodes, casters and rigging hardware, usually 10–20% under Amazon pricing for shops like {{company}}.\n\nWould it be worth a quick look at our line card to compare against what you\'re paying now?' });
+  STATE.templates.push({ id:nextId(), name:'Follow-up #1',
+    subject:'Re: {{company}}\'s welding supply',
+    body:'Hi {{first_name}},\n\nJust floating this back to the top of your inbox. Happy to send a sample or a quote on whatever wire/electrode {{company}} runs most.\n\nWhat sizes do you go through the most?' });
+
+  const t = STATE.templates;
+  const seq = { id:nextId(), name:'New Customer Outreach — Welding', status:'active', steps:[
+    { subject:t[0].subject, body:t[0].body, waitDays:0 },
+    { subject:t[1].subject, body:t[1].body, waitDays:3 },
+    { subject:'Should I close your file?', body:'Hi {{first_name}},\n\nI haven\'t heard back so I\'ll assume the timing isn\'t right. If it changes, we\'re here — just reply and I\'ll get {{company}} a quote same day.\n\n{{signature}}', waitDays:4 },
+  ]};
+  STATE.sequences.push(seq);
+
+  // enroll first 3 contacts, back-date so a couple are due
+  const cs = STATE.contacts.slice(0,3);
+  cs.forEach((c,i)=>{ enrollContact(c.id, seq.id); });
+  // make first enrollment due now (step 1 already 0 wait so it is due), backdate second for variety
+  save(); populateSettingsFields(); updateProviderStatus(); showTab('dashboard');
+  toast('Sample data loaded','success');
+}
+
+function resetAll(){
+  if (!confirm('Delete ALL sequences, contacts, templates and settings? This cannot be undone.')) return;
+  localStorage.removeItem(LS_KEY); STATE = load(); populateSettingsFields(); updateProviderStatus(); closeSettings(); showTab('dashboard'); toast('All data reset','success');
+}
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function truncate(s,n){ s=s||''; return s.length>n?s.slice(0,n-1)+'…':s; }
+function fmtDate(ts){ const d=new Date(ts); return d.toISOString().slice(0,10); }
+function relDays(ts){ const diff=Math.round((ts-Date.now())/DAY); if(diff<=0)return 'now'; if(diff===1)return 'in 1 day'; return 'in '+diff+' days'; }
+
+function toast(msg,type){ const c=document.getElementById('toast-container'); const t=document.createElement('div'); t.className='toast '+(type||'info'); t.innerHTML=`<span>${esc(msg)}</span>`; c.appendChild(t); setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300);},2600); }
+
+// Modal helpers
+function modalTitle(t){ document.getElementById('modal-title').textContent=t; }
+function modalBody(h){ document.getElementById('modal-body').innerHTML=h; }
+function modalFooter(h){ document.getElementById('modal-footer').innerHTML=h; }
+function openModal(){ document.getElementById('modal').classList.add('show'); }
+function closeModal(){ document.getElementById('modal').classList.remove('show'); document.getElementById('modal-box').classList.remove('wide'); }
+</script>
+</body>
+</html>
